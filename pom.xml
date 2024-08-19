@@ -16,7 +16,7 @@
 	<properties>
 		<java.version>17</java.version>
 		<user-model-library.version>0.0.17</user-model-library.version>
-		<health-file-model-library.version>0.0.3-SNAPSHOT-1</health-file-model-library.version>
+		<health-file-model-library.version>0.0.3-SNAPSHOT-2</health-file-model-library.version>
 	</properties>
 	<dependencies>
 		<dependency>
