@@ -52,7 +52,6 @@ public class GarminConnectServiceImpl implements GarminConnectService {
 
 		OAuthConsumer consumer = new CommonsHttpOAuthConsumer(consumerKey, consumerSecret);
 		consumer.setTokenWithSecret(garmin.getAccessToken(), garmin.getAccessTokenSecret());
-
 		HttpGet request = new HttpGet(garminUserIdUrl);
 
 		try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
@@ -60,15 +59,12 @@ public class GarminConnectServiceImpl implements GarminConnectService {
 
 			HttpResponse response = httpClient.execute(request);
 			String jsonResponse = EntityUtils.toString(response.getEntity());
-
-			// Extract the user ID from the response
 			userId = extractUserId(jsonResponse);
 		} catch (OAuthMessageSignerException | OAuthExpectationFailedException | OAuthCommunicationException
 				| IOException e) {
 			e.printStackTrace();
 		}
 		return userId;
-
 	}
 
 	@Override
@@ -82,7 +78,7 @@ public class GarminConnectServiceImpl implements GarminConnectService {
 			consumer.sign(request);
 
 			HttpResponse response = httpClient.execute(request);
-			log.info("response from deregistration : {}", response);
+
 			if (response.getStatusLine().getStatusCode() == 204) {
 				return "Success";
 			} else {
