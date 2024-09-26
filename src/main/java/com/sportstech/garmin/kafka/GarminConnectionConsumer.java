@@ -53,7 +53,7 @@ public class GarminConnectionConsumer extends AbstractKafkaConsumer<Garmin> {
 
 		OAuthConsumer consumer = new CommonsHttpOAuthConsumer(consumerKey, consumerSecret);
 		consumer.setTokenWithSecret(garmin.getAccessToken(), garmin.getAccessTokenSecret());
-
+		log.info("GarminConnectionConsumer : {} : {}", garmin.getAccessToken(), garmin.getAccessTokenSecret());
 		HttpGet request = new HttpGet(garminUserIdUrl);
 
 		try {
@@ -69,7 +69,9 @@ public class GarminConnectionConsumer extends AbstractKafkaConsumer<Garmin> {
 
 			HttpResponse response = httpClient.execute(request);
 			String jsonResponse = EntityUtils.toString(response.getEntity());
+			log.info("jsonResponse : {}", jsonResponse);
 			userId = extractUserId(jsonResponse);
+			log.info("userId : {}", userId);
 		} catch (OAuthMessageSignerException | OAuthExpectationFailedException | OAuthCommunicationException
 				| IOException e) {
 			e.printStackTrace();
@@ -83,7 +85,7 @@ public class GarminConnectionConsumer extends AbstractKafkaConsumer<Garmin> {
 		} else {
 			garmin.setGarminUserId(userId);
 		}
-
+		log.info("saving garmin");
 		garminRepository.save(garmin);
 
 	}
