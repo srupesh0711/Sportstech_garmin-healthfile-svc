@@ -50,11 +50,11 @@ spec:
         env:
         - name: PROFILE
           value: "staging"
-        # - name: JAVA_OPTS
-        #   value: "-Xms1g -Xmx1.5g"  # JVM heap size options
+        - name: JAVA_OPTS
+          value: "-Xms1.5g -Xmx1.5g"  # JVM heap size options
         resources:
           requests:
-            memory: "1Gi"    
+            memory: "2Gi"    
             cpu: "100m"          
           limits:
             memory: "2Gi"     
