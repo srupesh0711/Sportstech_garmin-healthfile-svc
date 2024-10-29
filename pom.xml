@@ -86,7 +86,14 @@
 		    <version>1.2.1.2</version>
 		</dependency>
 
-		<!-- SportsTech Live Dependencies-->		
+		<!-- SportsTech Live Dependencies-->	
+		
+		<dependency>
+			<groupId>com.sportstech</groupId>
+			<artifactId>config</artifactId>
+			<version>${stl-config.version}</version>
+		</dependency>
+			
 		<dependency>
 			<groupId>com.sportstech</groupId>
 			<artifactId>user-model-library</artifactId>
@@ -97,12 +104,6 @@
 			<groupId>com.sportstech</groupId>
 			<artifactId>health-file-model-library</artifactId>
 			<version>${health-file-model-library.version}</version>
-		</dependency>
-		
-		<dependency>
-			<groupId>com.sportstech</groupId>
-			<artifactId>config</artifactId>
-			<version>${stl-config.version}</version>
 		</dependency>
 		
 		<!--Test Dependencies-->
