@@ -99,6 +99,12 @@
 			<version>${health-file-model-library.version}</version>
 		</dependency>
 		
+		<dependency>
+			<groupId>com.sportstech</groupId>
+			<artifactId>config</artifactId>
+			<version>${stl-config.version}</version>
+		</dependency>
+		
 		<!--Test Dependencies-->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
