@@ -50,4 +50,12 @@ spec:
         env:
         - name: PROFILE
           value: "prod"
-
+        #- name: JAVA_OPTS
+        #  value: "-Xms2g -Xmx3g"  # Set JVM heap size for production
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "250m"
+          #limits:
+          #  memory: "3Gi"
+          #  cpu: "500m"
