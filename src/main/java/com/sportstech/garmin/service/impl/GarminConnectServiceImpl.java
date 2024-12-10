@@ -78,10 +78,11 @@ public class GarminConnectServiceImpl implements GarminConnectService {
 			consumer.sign(request);
 
 			HttpResponse response = httpClient.execute(request);
-
+			log.info("garmin response : {}", response);
 			if (response.getStatusLine().getStatusCode() == 204) {
 				return "Success";
 			} else {
+				log.info("Could not disconnect from garmin : {}", response);
 				throw new SportstechException(HttpStatus.BAD_REQUEST, "Could not disconnect from garmin");
 			}
 
