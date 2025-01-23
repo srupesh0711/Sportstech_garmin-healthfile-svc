@@ -12,6 +12,8 @@ import com.sportstech.config.response.Response;
 import com.sportstech.config.response.StandardResponseData;
 import com.sportstech.garmin.service.WebhookService;
 import com.sportstech.model.healthfile.garmin.GarminActivities;
+import com.sportstech.model.healthfile.garmin.GarminDailiesRootObject;
+import com.sportstech.model.healthfile.garmin.GarminSleepRootObject;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,7 +32,7 @@ public class WebhookController {
 	}
 
 	@PostMapping("/activity-details")
-	public ResponseEntity<StandardResponseData<String>> getFindActivityDeyails(@RequestBody Object request) {
+	public ResponseEntity<StandardResponseData<String>> getFindActivityDetails(@RequestBody Object request) {
 		log.info("post garmin activity details : {}", request.toString());
 		return Response.standard("Success", HttpStatus.OK, null);
 	}
@@ -51,6 +53,18 @@ public class WebhookController {
 	public ResponseEntity<StandardResponseData<String>> getUserPermission(@RequestBody Object request) {
 		log.info("post garmin user permission : {}", request.toString());
 		return Response.standard("Success", HttpStatus.OK, null);
+	}
+
+	@PostMapping("/user/dailies")
+	public ResponseEntity<StandardResponseData<String>> getDailiesDetails(@RequestBody GarminDailiesRootObject request) {
+		log.info("post garmin dailies details : {}", request.toString());
+		return Response.standard("Success", HttpStatus.OK, webhookService.getUserDailies(request));
+	}
+
+	@PostMapping("/user/sleep")
+	public ResponseEntity<StandardResponseData<String>> getGarminSLeep(@RequestBody GarminSleepRootObject request) {
+		log.info("garmin sleep object : {}", request.toString());
+		return Response.standard("Success", HttpStatus.OK, webhookService.getGarminSleepData(request));
 	}
 
 }
