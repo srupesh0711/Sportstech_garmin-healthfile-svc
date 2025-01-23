@@ -18,4 +18,7 @@ public interface GarminRepository extends SportstechRepository<Garmin, Long> {
 	@Query(value = "SELECT * FROM garmin WHERE garmin_user_id = :garminUserId AND status = :status", nativeQuery = true)
 	Optional<Garmin> findByGarminUserIdAndStatus(String garminUserId, String status);
 
+	@Query(value = "SELECT * FROM garmin WHERE garmin_user_id = :garminUserId ORDER BY created_date DESC LIMIT 1", nativeQuery = true)
+	Optional<Garmin> findByGarminUserId(@Param("garminUserId") String garminUserId);
+
 }
