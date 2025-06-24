@@ -10,6 +10,7 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -49,8 +50,10 @@ public class GarminConnectionConsumer extends AbstractKafkaConsumer<Garmin> {
 	@Override
 	public void handle(Event<Garmin> event) {
 		String userId = null;
-		Garmin garmin = event.getData();
-
+		Garmin garminData = event.getData();
+		Garmin garmin = garminRepository.findById(garminData.getId()).orElseThrow(() -> {
+			throw new ResourceNotFoundException();
+		});
 		OAuthConsumer consumer = new CommonsHttpOAuthConsumer(consumerKey, consumerSecret);
 		consumer.setTokenWithSecret(garmin.getAccessToken(), garmin.getAccessTokenSecret());
 		log.info("GarminConnectionConsumer : {} : {}", garmin.getAccessToken(), garmin.getAccessTokenSecret());
