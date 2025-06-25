@@ -16,7 +16,7 @@
 	<properties>
 		<java.version>17</java.version>
 		<stl-config.version>0.0.38</stl-config.version>
-		<user-model-library.version>0.0.24</user-model-library.version>
+		<user-model-library.version>0.0.28</user-model-library.version>
 		<health-file-model-library.version>0.0.9</health-file-model-library.version>
 	</properties>
 	<dependencies>
