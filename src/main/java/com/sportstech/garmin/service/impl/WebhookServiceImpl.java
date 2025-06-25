@@ -109,7 +109,7 @@ public class WebhookServiceImpl implements WebhookService {
 			HealthFileData data = new HealthFileData();
 			data.setSource("GARMIN");
 			data.setSourceType("WEARABLES");
-			data.setUser(activity.getUser());
+			data.setUser(User.builder().id(activity.getUser().getId()).build());
 			data.setStartTime(Instant.ofEpochSecond(activity.getStartTimeInSeconds()));
 			data.setEndTime(null);
 			data.setActivityId(activity.getActivityId());
