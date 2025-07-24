@@ -17,7 +17,7 @@
 		<java.version>17</java.version>
 		<stl-config.version>0.0.42-SNAPSHOT-1</stl-config.version>
 		<user-model-library.version>0.0.30</user-model-library.version>
-		<health-file-model-library.version>0.0.11</health-file-model-library.version>
+		<health-file-model-library.version>0.0.12-SNAPSHOT-1</health-file-model-library.version>
 	</properties>
 	<dependencies>
 		<dependency>

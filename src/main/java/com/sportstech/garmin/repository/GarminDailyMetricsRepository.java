@@ -21,4 +21,12 @@ public interface GarminDailyMetricsRepository extends SportstechRepository<Garmi
 	Optional<GarminDailyMetrics> getGarminDailyMetricsByUserIdAndDate(@Param("date") Date date,
 			@Param("garminUserId") String garminUserId);
 
+	@Query(value = "SELECT COUNT(*) > 0 FROM garmin_daily_metrics WHERE data_received_time = :dataReceivedTime AND user_id = :userId", nativeQuery = true)
+	boolean checkIfGarmingDailyMetricsExistsByUserIdAndDataReceivedTime(@Param("dataReceivedTime") Long dataReceivedTime,
+			@Param("userId") Long userId);
+
+	@Query(value = "SELECT * FROM garmin_daily_metrics WHERE data_received_time = :dataReceivedTime AND user_id = :userId", nativeQuery = true)
+	Optional<GarminDailyMetrics> getByUserIdAndDataReceivedTime(@Param("dataReceivedTime") Long dataReceivedTime,
+			@Param("userId") Long userId);
+
 }
