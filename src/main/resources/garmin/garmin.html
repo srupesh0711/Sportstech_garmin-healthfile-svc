@@ -1,97 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Centered Text</title>
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-color: #fdfbfb;
-            margin-top: 5px;
-        }
-        h3 {
-            color:black;
-            font-family: sans-serif;
-            font-weight: 800;
-            font-size: 55px;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garmin Connected</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
- img {
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-}
-        
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #fdfbfb;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+    }
 
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #000;
+      margin-bottom: 0.5rem;
+      padding: 0 20px;
+    }
 
-        
-    </style>
+    p {
+      font-size: 1rem;
+      color: #333;
+      margin-bottom: 2rem;
+      padding: 0 20px;
+    }
+
+    .icon {
+      width: 100px;
+      max-width: 20%;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      background-color: red;
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: bold;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: darkred;
+    }
+
+    @media (min-width: 768px) {
+      h1 {
+        font-size: 2.5rem;
+      }
+
+      p {
+        font-size: 1.2rem;
+      }
+
+      .icon {
+        width: 150px;
+      }
+
+      .btn {
+        font-size: 1.4rem;
+        padding: 18px 40px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      h1 {
+        font-size: 3rem;
+      }
+
+      p {
+        font-size: 1.4rem;
+      }
+
+      .icon {
+        width: 180px;
+      }
+
+      .btn {
+        font-size: 1.5rem;
+        padding: 20px 60px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="text-center" style="text-align: center;height: 100vh;">
-        <h3  id="message">Your Garmin and Sportstech<br>
-        accounts are connected
-         </h3>  
-        <h2 id="message">Your Garmin activites will uploaded directly sportstech Live </h2>
-         
-         <img src="https://d1m4wo00y9ipwm.cloudfront.net/fitbit/fitbit.png"  alt="Paris" style="width:20%;width: 20%;
-         position: fixed;
-         left: 38%;
-         top: 43%;">
-        <a onclick="getQueryParam()"
-        target="_blank" style="background: red;
-        width: 303px;   
-        padding: 28px 56px;
-        border-radius: 10px;
-        color: #fff;
-        font-size: 48px;
-        position: fixed;
-        bottom: 80px;
-        left: 34%;
-        text-decoration: none;font-family:Verdana, Geneva, sans-serif;font-weight: bold;">CONTINUE
-    </a>
-    </div>
-    <script>
-        function getQueryParam(param) {
-            let params = new URLSearchParams(window.location.search);
-            let appUrl = `sportstechapp-oauth-Garmin://api-dev.sportstech.app?${params}`;
-            window.location.href = appUrl;
-            return params.get(param);
-        } 
-        
-        const translations = {
-            "en": 'Your Garmin and Sportstech accounts are connected',
-            "de": "Ihre Garmin- und Sportstech-Konten sind verbunden",
 
-        };
- 
-        function localizeMessage() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition((position) => {
-                    const { latitude, longitude } = position.coords;
-                    let countryCode = 'en';
-                    if (latitude >= 47 && latitude <= 55 && longitude >= 5 && longitude <= 15) {
-                        countryCode = 'de';
-                    }
- 
-                    const messageElement = document.getElementById('message');
-                    messageElement.textContent = translations[countryCode];
-                }, (error) => {
-                    console.error("Error detecting location: ", error);
-                    document.getElementById('message').textContent = translations['en'];
-                });
-            } else {
-                console.log("Geolocation is not supported by this browser.");
-                document.getElementById('message').textContent = translations['en'];
-            }
-        }
- 
-        localizeMessage();
+  <h1 id="message">Your Garmin and Sportstech accounts are connected</h1>
+  <p>Your Garmin activities will be uploaded directly to Sportstech Live</p>
 
-     </script>
+  <img class="icon" src="https://d1m4wo00y9ipwm.cloudfront.net/fitbit/fitbit.png" alt="Connected Check" />
+
+  <a class="btn" onclick="getQueryParam()" target="_blank">CONTINUE</a>
+
+  <script>
+    function getQueryParam(param) {
+      let params = new URLSearchParams(window.location.search);
+      let appUrl = `sportstechapp-oauth-Garmin://api-dev.sportstech.app?${params}`;
+      window.location.href = appUrl;
+      return params.get(param);
+    }
+
+    const translations = {
+      "en": "Your Garmin and Sportstech accounts are connected",
+      "de": "Ihre Garmin- und Sportstech-Konten sind verbunden",
+    };
+
+    function localizeMessage() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          const { latitude, longitude } = position.coords;
+          let countryCode = 'en';
+          if (latitude >= 47 && latitude <= 55 && longitude >= 5 && longitude <= 15) {
+            countryCode = 'de';
+          }
+          const messageElement = document.getElementById('message');
+          messageElement.textContent = translations[countryCode];
+        }, (error) => {
+          console.error("Error detecting location: ", error);
+          document.getElementById('message').textContent = translations['en'];
+        });
+      } else {
+        console.log("Geolocation is not supported by this browser.");
+        document.getElementById('message').textContent = translations['en'];
+      }
+    }
+
+    localizeMessage();
+  </script>
 </body>
 </html>
+ 
