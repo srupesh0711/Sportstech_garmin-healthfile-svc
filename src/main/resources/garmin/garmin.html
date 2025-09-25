@@ -4,145 +4,213 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Garmin Connected</title>
+  <!-- prevent stale success cache -->
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    /* Base reset */
+    * { box-sizing: border-box; }
 
+    /* Page shell */
     body {
       margin: 0;
       padding: 0;
-      background-color: #fdfbfb;
+      background: #fdfbfb;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+
+      /* Center the wrapper vertically & horizontally */
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
+
+      /* Prevent UI flash until success is confirmed */
+      visibility: hidden;
       text-align: center;
     }
 
+    /* Success wrapper: make it a centered flex column so inner items align exactly like page 1 */
+    #success-ui {
+      display: flex;
+      flex-direction: column;
+      align-items: center;   /* horizontal centering of children */
+      justify-content: center;
+      width: 100%;
+      padding: 0 20px;
+    }
+
+    /* Typography */
     h1 {
       font-size: 2rem;
       font-weight: 800;
       color: #000;
-      margin-bottom: 0.5rem;
-      padding: 0 20px;
+      margin: 0 0 0.5rem 0;
     }
 
     p {
       font-size: 1rem;
       color: #333;
-      margin-bottom: 2rem;
-      padding: 0 20px;
+      margin: 0 0 2rem 0;
     }
 
+    /* Icon: ensure true centering (avoid inline-image baseline quirks) */
     .icon {
+      display: block;
       width: 100px;
       max-width: 20%;
-      margin-bottom: 2rem;
+      margin: 0 auto 2rem;
     }
 
+    /* Button: match page 1 + hover transition */
     .btn {
-      background-color: red;
+      background: red;
       color: #fff;
       font-size: 1.2rem;
       font-weight: bold;
       padding: 15px 30px;
-      border: none;
+      border: 0;
       border-radius: 10px;
       text-decoration: none;
       cursor: pointer;
       transition: background-color 0.3s ease;
     }
+    .btn:hover { background-color: darkred; }
 
-    .btn:hover {
-      background-color: darkred;
+    /* Countdown: reserve space to avoid layout shift while numbers tick */
+    #countdown {
+      margin-top: 15px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #444;
+      min-height: 1.25em;
     }
 
+    /* Responsive tweaks (same scale as page 1) */
     @media (min-width: 768px) {
-      h1 {
-        font-size: 2.5rem;
-      }
-
-      p {
-        font-size: 1.2rem;
-      }
-
-      .icon {
-        width: 150px;
-      }
-
-      .btn {
-        font-size: 1.4rem;
-        padding: 18px 40px;
-      }
+      h1 { font-size: 2.5rem; }
+      p  { font-size: 1.2rem; }
+      .icon { width: 150px; }
+      .btn  { font-size: 1.4rem; padding: 18px 40px; }
     }
 
     @media (min-width: 1024px) {
-      h1 {
-        font-size: 3rem;
-      }
-
-      p {
-        font-size: 1.4rem;
-      }
-
-      .icon {
-        width: 180px;
-      }
-
-      .btn {
-        font-size: 1.5rem;
-        padding: 20px 60px;
-      }
+      h1 { font-size: 3rem; }
+      p  { font-size: 1.4rem; }
+      .icon { width: 180px; }
+      .btn  { font-size: 1.5rem; padding: 20px 60px; }
     }
   </style>
+
 </head>
 <body>
 
-  <h1 id="message">Your Garmin and Sportstech accounts are connected</h1>
-  <p>Your Garmin activities will be uploaded directly to Sportstech Live</p>
-
-  <img class="icon" src="https://d1m4wo00y9ipwm.cloudfront.net/fitbit/fitbit.png" alt="Connected Check" />
-
-  <a class="btn" onclick="getQueryParam()" target="_blank">CONTINUE</a>
+  <!-- Success UI is hidden by default; only shown if oauth_verifier is valid -->
+  <div id="success-ui" style="display:none">
+    <h1 id="message">Your Garmin and Sportstech accounts are connected</h1>
+    <p id="subtitle">Your Garmin activities will be uploaded directly to Sportstech Live</p>
+    <img class="icon" src="https://d1m4wo00y9ipwm.cloudfront.net/fitbit/fitbit.png" alt="Connected Check" />
+    <a class="btn" id="continue-btn">CONTINUE</a>
+    <div id="countdown"></div>
+  </div>
 
   <script>
-    function getQueryParam(param) {
-      let params = new URLSearchParams(window.location.search);
-      let appUrl = `sportstechapp-oauth-Garmin://api-dev.sportstech.app?${params}`;
-      window.location.href = appUrl;
-      return params.get(param);
-    }
-
-    const translations = {
-      "en": "Your Garmin and Sportstech accounts are connected",
-      "de": "Ihre Garmin- und Sportstech-Konten sind verbunden",
-    };
-
-    function localizeMessage() {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition((position) => {
-          const { latitude, longitude } = position.coords;
-          let countryCode = 'en';
-          if (latitude >= 47 && latitude <= 55 && longitude >= 5 && longitude <= 15) {
-            countryCode = 'de';
-          }
-          const messageElement = document.getElementById('message');
-          messageElement.textContent = translations[countryCode];
-        }, (error) => {
-          console.error("Error detecting location: ", error);
-          document.getElementById('message').textContent = translations['en'];
-        });
-      } else {
-        console.log("Geolocation is not supported by this browser.");
-        document.getElementById('message').textContent = translations['en'];
+    // Merge query (?a=1) + hash (#a=1) just in case
+    function mergedParams() {
+      const p = new URLSearchParams(location.search);
+      if (location.hash && location.hash.startsWith('#')) {
+        const hp = new URLSearchParams(location.hash.slice(1));
+        for (const [k, v] of hp.entries()) if (!p.has(k)) p.set(k, v);
       }
+      return p;
+    }
+    function appendParams(baseUrl, params) {
+      try {
+        const u = new URL(baseUrl);
+        for (const [k, v] of params.entries()) u.searchParams.set(k, v);
+        return u.toString();
+      } catch { return baseUrl; }
     }
 
-    localizeMessage();
+    (function () {
+      const params = mergedParams();
+
+      // Garmin OAuth 1.0a:
+      //  - Success:  oauth_token + oauth_verifier=<value>
+      //  - Deny:     oauth_verifier missing or "null" (some stacks set oauth_problem)
+      const oauthVerifier = params.get('oauth_verifier');
+      const oauthProblem  = (params.get('oauth_problem') || '').toLowerCase();
+
+      // Optional web return; otherwise fall back to your deep link
+      const returnUrlRaw = params.get('returnUrl') || params.get('continue') || '';
+      const deepLinkFallback = `sportstechapp-oauth-Garmin://api-dev.sportstech.app?${params.toString()}`;
+      const targetUrl = returnUrlRaw ? appendParams(returnUrlRaw, params) : deepLinkFallback;
+
+      // Treat any missing/empty/"null"/"undefined" verifier, or any oauth_problem, as denial
+      const denied = !oauthVerifier || oauthVerifier === 'null' || oauthVerifier === 'undefined' ||
+                     oauthVerifier === '' || !!oauthProblem;
+
+      // ❌ Deny → immediately go to same place as CONTINUE, no UI flash
+      if (denied) {
+        location.replace(targetUrl);
+        return;
+      }
+
+      const translations = {
+        en: {
+          message: "Your Garmin and Sportstech accounts are connected",
+          subtitle: "Your Garmin activities will be uploaded directly to Sportstech Live",
+          button: "CONTINUE",
+          countdown: (s) => `Redirecting in ${s} seconds...`
+        },
+        de: {
+          message: "Ihre Garmin- und Sportstech-Konten sind verbunden",
+          subtitle: "Ihre Garmin-Aktivitäten werden direkt auf Sportstech Live hochgeladen",
+          button: "WEITER",
+          countdown: (s) => `Automatische Weiterleitung in ${s} Sekunden...`
+        }
+      };
+
+      let lang = 'en';
+      function setText(l) {
+        lang = l;
+        document.getElementById('message').textContent  = translations[l].message;
+        document.getElementById('subtitle').textContent = translations[l].subtitle;
+        document.getElementById('continue-btn').textContent = translations[l].button;
+        document.getElementById('countdown').textContent = translations[l].countdown(5);
+      }
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            const inDE = coords.latitude >= 47 && coords.latitude <= 55 &&
+                         coords.longitude >= 5 && coords.longitude <= 15;
+            setText(inDE ? 'de' : 'en');
+          },
+          () => setText('en'),
+          { timeout: 2000, maximumAge: 300000 }
+        );
+      } else {
+        setText('en');
+      }
+
+      // Show success UI now
+      document.getElementById('success-ui').style.display = 'block';
+      document.body.style.visibility = 'visible';
+
+      // CONTINUE → same destination as deny
+      document.getElementById('continue-btn').onclick = () => location.replace(targetUrl);
+
+      // Auto redirect after 5s
+      let s = 5;
+      const cEl = document.getElementById('countdown');
+      const t = setInterval(() => {
+        s--;
+        if (s > 0) cEl.textContent = translations[lang].countdown(s);
+        else clearInterval(t);
+      }, 1000);
+      setTimeout(() => location.replace(targetUrl), 5000);
+    })();
   </script>
 </body>
 </html>
- 
